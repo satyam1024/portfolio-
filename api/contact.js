@@ -62,17 +62,22 @@ export default async function handler(req, res) {
 
   // ── Nodemailer transport (created per-invocation — serverless safe) ─────────
   const transporter = nodemailer.createTransport({
-    service: "gmail",
+    host: "smtp-mail.outlook.com",
+    port: 587,
+    secure: false, // STARTTLS
     auth: {
       user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS, // Gmail App Password
+      pass: process.env.EMAIL_PASS,
+    },
+    tls: {
+      ciphers: "SSLv3", // Required for Outlook SMTP compatibility
     },
   });
 
   const recipient = process.env.EMAIL_TO || process.env.EMAIL_USER;
 
   const mailOptions = {
-    from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+    from: `Portfolio Contact <${process.env.EMAIL_USER}>`,  // Outlook dislikes quoted display names
     to: recipient,
     replyTo: safeEmail,
     subject: `💌 New message from ${safeName} — Portfolio`,
@@ -98,7 +103,7 @@ export default async function handler(req, res) {
         </table>
         <h3 style="margin-top:24px;color:#374151">Message</h3>
         <div style="background:#f9fafb;border-left:4px solid #7c3aed;padding:16px;white-space:pre-wrap;border-radius:4px">${safeMessage}</div>
-        <p style="margin-top:24px;font-size:12px;color:#9ca3af">Sent from satyam-kathait.vercel.app</p>
+        <p style="margin-top:24px;font-size:12px;color:#9ca3af">Sent from satyam-kathait.vercel.app via Outlook SMTP</p>
       </div>
     `,
   };
